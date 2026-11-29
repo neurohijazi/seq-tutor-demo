@@ -19,10 +19,12 @@ pbmc
 # %% qc: Measure cell quality
 #' Three numbers per cell: how many genes were detected (\`nFeature_RNA\`), how many
 #' molecules were counted (\`nCount_RNA\`), and what percentage of them came from
-#' mitochondrial genes (\`percent.mt\`, genes whose names start with \`MT-\`).
+#' mitochondrial genes (\`percent.mt\`, genes whose names match \`mito_pattern\`: \`MT-\` in
+#' human, \`mt-\` in mouse).
 #' Each violin shows the spread of one number over all cells. A broken or dying cell
 #' loses cytoplasmic RNA, so it shows few genes and a high mitochondrial percentage.
-pbmc[["percent.mt"]] <- PercentageFeatureSet(pbmc, pattern = "^MT-")
+mito_pattern <- "^MT-"
+pbmc[["percent.mt"]] <- PercentageFeatureSet(pbmc, pattern = mito_pattern)
 VlnPlot(pbmc, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
 
 # %% filter: Remove low-quality cells
@@ -115,17 +117,22 @@ print(top_markers[, c("cluster", "gene", "avg_log2FC", "pct.1", "pct.2", "p_val_
 `).trim()})}return n}function u(e){return e.split(`
 `).filter(e=>e.includes(`#|`)).map(e=>{let t=c.exec(e)?.groups;if(!t)throw Error(`malformed slider annotation: ${JSON.stringify(e)}`);let{name:n,label:r,...i}=t;return{name:n,label:r,value:+i.value,min:+i.min,max:+i.max,step:+i.step}})}function d(e,t,n){let r=u(e).find(e=>e.name===t);if(!r)throw Error(`no tunable value named '${t}' in this cell`);if(n<r.min||n>r.max)throw Error(`${t} must be between ${r.min} and ${r.max}`);return e.split(`
 `).map(e=>c.exec(e)?.groups?.name===t?e.replace(RegExp(`^(\\w+ <- )${s}`),`$1${n}`):e).join(`
-`)}async function f(e){let t=[],n=``;for(let r of e){let e=await crypto.subtle.digest(`SHA-256`,new TextEncoder().encode(`${n}\0${r.code}`));n=Array.from(new Uint8Array(e),e=>e.toString(16).padStart(2,`0`)).join(``).slice(0,16),t.push(n)}return t}var p=e=>e.toLocaleString(`en-US`);function m(e){let t=new Map;for(let n of e)t.set(n.before,(t.get(n.before)??0)+n.n);let n=new Map,r=new Map;for(let i of e)i.n<.1*t.get(i.before)||(n.has(i.before)||n.set(i.before,new Map),n.get(i.before).set(i.after,i.n),r.set(i.after,[...r.get(i.after)??[],i.before]));let i=[];for(let[e,t]of n){let[n]=t.keys();if(t.size>1){let n=[...t].map(([e,t])=>`${e} (${p(t)} cells)`).join(` and `);i.push(`Cluster ${e} split into ${n}`)}else r.get(n).length===1&&n!==e&&i.push(`Cluster ${e} is now numbered ${n}`)}for(let[e,t]of r)t.length>1&&i.push(`Clusters ${t.join(` and `)} merged into ${e}`);let a=[...new Set(e.map(e=>e.after))].filter(e=>!r.has(e)).sort();for(let t of a){let n=e.filter(e=>e.after===t),r=n.reduce((e,t)=>t.n>e.n?t:e);i.push(`New cluster ${t} (${p(n.reduce((e,t)=>e+t.n,0))} cells), mostly from cluster ${r.before}`)}return i}function h(e){let t=[];for(let[n,r]of Object.entries(e)){for(let[e,[i,a]]of[[`cells`,r.cells],[`genes`,r.features]]){if(i===a)continue;let r=a<i?`removed`:`added`;t.push(`${n}: ${p(i)} → ${p(a)} ${e} (${p(Math.abs(a-i))} ${r})`)}let e=new Set(r.moves.map(e=>e.before)).size,i=new Set(r.moves.map(e=>e.after)).size;e>1&&i>1&&(e!==i&&t.push(`${n}: ${e} → ${i} clusters`),t.push(...m(r.moves)))}return t.length?t:[`No change in cells, genes or clusters.`]}function g(e,t){let n=Object.entries(t.packages).map(([e,t])=>`${e} ${t}`).join(`, `),r=[`# Exported from seq-tutor. ${t.r}; ${n}\n# Run from the repository root.`];for(let t of e){let e=t.notes.split(`
+`)}function f(e,t){for(let[n,r]of Object.entries(t)){let t=RegExp(`^${n.replace(/[.*+?^${}()|[\]\\]/g,`\\$&`)} <- .*$`,`m`),i=e.find(e=>t.test(e.code));if(!i)throw Error(`this workflow has no line that sets '${n}'`);i.code=i.code.replace(t,()=>`${n} <- ${r}`)}}async function p(e){let t=[],n=``;for(let r of e){let e=await crypto.subtle.digest(`SHA-256`,new TextEncoder().encode(`${n}\0${r.code}`));n=Array.from(new Uint8Array(e),e=>e.toString(16).padStart(2,`0`)).join(``).slice(0,16),t.push(n)}return t}var m=e=>e.toLocaleString(`en-US`);function h(e){let t=new Map;for(let n of e)t.set(n.before,(t.get(n.before)??0)+n.n);let n=new Map,r=new Map;for(let i of e)i.n<.1*t.get(i.before)||(n.has(i.before)||n.set(i.before,new Map),n.get(i.before).set(i.after,i.n),r.set(i.after,[...r.get(i.after)??[],i.before]));let i=[];for(let[e,t]of n){let[n]=t.keys();if(t.size>1){let n=[...t].map(([e,t])=>`${e} (${m(t)} cells)`).join(` and `);i.push(`Cluster ${e} split into ${n}`)}else r.get(n).length===1&&n!==e&&i.push(`Cluster ${e} is now numbered ${n}`)}for(let[e,t]of r)t.length>1&&i.push(`Clusters ${t.join(` and `)} merged into ${e}`);let a=[...new Set(e.map(e=>e.after))].filter(e=>!r.has(e)).sort();for(let t of a){let n=e.filter(e=>e.after===t),r=n.reduce((e,t)=>t.n>e.n?t:e);i.push(`New cluster ${t} (${m(n.reduce((e,t)=>e+t.n,0))} cells), mostly from cluster ${r.before}`)}return i}function g(e){let t=[];for(let[n,r]of Object.entries(e)){for(let[e,[i,a]]of[[`cells`,r.cells],[`genes`,r.features]]){if(i===a)continue;let r=a<i?`removed`:`added`;t.push(`${n}: ${m(i)} → ${m(a)} ${e} (${m(Math.abs(a-i))} ${r})`)}let e=new Set(r.moves.map(e=>e.before)).size,i=new Set(r.moves.map(e=>e.after)).size;e>1&&i>1&&(e!==i&&t.push(`${n}: ${e} → ${i} clusters`),t.push(...h(r.moves)))}return t.length?t:[`No change in cells, genes or clusters.`]}function _(e,t){let n=Object.entries(t.packages).map(([e,t])=>`${e} ${t}`).join(`, `),r=[`# Exported from seq-tutor. ${t.r}; ${n}\n# Run from the repository root.`];for(let t of e){let e=t.notes.split(`
 `).filter(Boolean).map(e=>`#' ${e}\n`).join(``);r.push(`# %% ${t.id}: ${t.title}\n${e}set.seed(42)\n${t.code}`)}return r.join(`
 
 `)+`
-`}var _=`https://webr.r-wasm.org/v0.6.1/webr.mjs`,v=`data/pbmc3k/filtered_gene_bc_matrices/hg19`,y=[`matrix.mtx`,`genes.tsv`,`barcodes.tsv`].map(e=>`${v}/${e}`),b=`/tmp/plots`,x=e=>new TextEncoder().encode(e),S=e=>window.dispatchEvent(new CustomEvent(`seqtutor-status`,{detail:e})),C=(e=[])=>e.filter(e=>e.result.ok).map(e=>e.key),w=null;function T(){return w??=(async()=>{S(`Starting R in your browser…`);let e=new(await(import(_))).WebR;await e.init(),await e.installPackages([`jsonlite`],{quiet:!0}),await e.FS.writeFile(`/tmp/worker.R`,x(`# Persistent R worker. Reads one JSON request per line on stdin and answers
+`}var v=`https://webr.r-wasm.org/v0.6.1/webr.mjs`,y=`data/pbmc3k/filtered_gene_bc_matrices/hg19`,b=[`matrix.mtx`,`genes.tsv`,`barcodes.tsv`].map(e=>`${y}/${e}`),x=`/tmp/plots`,S=`data/yours`,C=e=>new TextEncoder().encode(e),w=e=>window.dispatchEvent(new CustomEvent(`seqtutor-status`,{detail:e})),T=(e=[])=>e.filter(e=>e.result.ok).map(e=>e.key),E=null;function D(){return E??=(async()=>{w(`Starting R in your browser…`);let e=new(await(import(v))).WebR;await e.init(),await e.installPackages([`jsonlite`],{quiet:!0}),await e.FS.writeFile(`/tmp/worker.R`,C(`# Persistent R worker. Reads one JSON request per line on stdin and answers
 # with one marked JSON line on stdout. States (the variables left behind by a
 # cell) are kept in memory, keyed by the cell's content-addressed key.
 # The browser version sources this same file with SEQTUTOR_EMBEDDED set and
 # calls handle() directly, so both versions run cells with identical code.
 
 suppressPackageStartupMessages(library(jsonlite))
+
+# Embedded, SEQTUTOR_EMBEDDED is the folder holding this file and its siblings.
+here <- if (exists("SEQTUTOR_EMBEDDED")) SEQTUTOR_EMBEDDED else
+  dirname(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)))
+source(file.path(here, "intake.R"))
 
 MARK <- "\\x1eSEQTUTOR "
 MAX_LEVELS <- 30      # more distinct values than this means "identifier-like"
@@ -288,7 +295,7 @@ keep <- function(req) {
 }
 
 ops <- list(run = run, describe = describe, compare = compare, versions = versions,
-            docs = docs, keep = keep,
+            docs = docs, keep = keep, inspect = inspect,
             has = function(req) list(has = !is.null(states[[req$key]])))
 
 # One JSON request in, one JSON reply out.
@@ -306,7 +313,261 @@ if (!exists("SEQTUTOR_EMBEDDED")) {
     flush(stdout())
   }
 }
-`)),await e.evalRVoid(`dir.create("${b}"); SEQTUTOR_EMBEDDED <- TRUE; source("/tmp/worker.R")`),S(`Loading the demo data…`),await e.evalRVoid(`dir.create("${v}", recursive = TRUE)`);for(let t of y){let n=await fetch(t);if(!n.ok)throw Error(`could not load ${t} (${n.status})`);await e.FS.writeFile(t,new Uint8Array(await n.arrayBuffer()))}return e})(),w.catch(()=>{w=null}),w}async function E(e){let t=await T();return await t.FS.writeFile(`/tmp/request.json`,x(JSON.stringify(e))),JSON.parse(await t.evalRString(`handle(readLines("/tmp/request.json", warn = FALSE))`))}var D=async e=>(await E({op:`has`,key:e})).has;async function O(e){let t=[...e.matchAll(/\blibrary\((\w+)\)|\b(\w+)::/g)].map(e=>e[1]??e[2]);if(t.length===0)return;let n=await T(),r=`c(${t.map(e=>JSON.stringify(e)).join(`, `)})`,i=(await n.evalRString(`paste(setdiff(${r}, rownames(installed.packages())), collapse = " ")`)).split(` `).filter(Boolean);i.length!==0&&(S(`Downloading ${i.join(`, `)} and what it needs. The first visit is the slowest…`),await n.installPackages(i,{quiet:!0}))}var k=e=>new Promise((t,n)=>{let r=new FileReader;r.onload=()=>t(r.result),r.onerror=()=>n(r.error),r.readAsDataURL(new Blob([e],{type:`image/png`}))});async function A(e,t,n){await O(n);let r=await E({op:`run`,key:e,parent:t,code:n,outdir:b,seed:42}),i=await T(),a=await Promise.all((r.plots??[]).map(async e=>k(await i.FS.readFile(e))));return await i.evalRVoid(`unlink(list.files("${b}", full.names = TRUE))`),{ok:!1,output:``,notes:[],error:null,...r,plots:a}}var j=new Map(l(o).map(e=>[e.id,e.code])),M=new Map,N=null,P=()=>N??=i(`session`).then(e=>e??{branches:{main:l(`# Single-cell RNA-seq with Seurat, on the public PBMC3k dataset (10x Genomics).
+`)),await e.FS.writeFile(`/tmp/intake.R`,C(`# Data intake: look at a file or folder and report what it is, how that was
+# decided, what the workflow will do with it, and what is missing and why.
+# Sourced by worker.R; nothing here changes the data.
+
+TENX <- list(
+  matrix = list(files = c("matrix.mtx", "matrix.mtx.gz"),
+                why = "the counts themselves, one row per gene and one column per cell"),
+  barcodes = list(files = c("barcodes.tsv", "barcodes.tsv.gz"),
+                  why = "the cell barcodes that label the matrix columns"),
+  features = list(files = c("features.tsv", "features.tsv.gz", "genes.tsv", "genes.tsv.gz"),
+                  why = "the gene names that label the matrix rows")
+)
+MAX_DEPTH <- 3 # how far below a folder to look for 10x folders
+
+r_string <- function(x) encodeString(x, quote = '"')
+n <- function(x) format(x, big.mark = ",", scientific = FALSE)
+
+# One report shape for every outcome. \`settings\` are lines the workflow sets
+# (name -> R code); \`questions\` each carry why they are asked.
+report <- function(kind, label, supported = FALSE, evidence = character(), facts = character(),
+                   cautions = character(), next_step = "", settings = list(), questions = list()) {
+  list(kind = kind, label = label, supported = supported, evidence = I(evidence),
+       facts = I(facts), cautions = I(cautions), next_step = next_step,
+       settings = if (length(settings)) settings else setNames(list(), character()),
+       questions = questions)
+}
+
+unsupported <- function(kind, label, evidence, next_step) {
+  report(kind, label, evidence = evidence, next_step = next_step)
+}
+
+tenx_parts <- function(dir) {
+  vapply(TENX, function(part) {
+    found <- part$files[file.exists(file.path(dir, part$files))]
+    if (length(found)) found[1] else NA_character_
+  }, "")
+}
+
+# Folders at or below \`dir\` that hold a 10x matrix file.
+tenx_dirs <- function(dir) {
+  dirs <- c(dir, list.dirs(dir, recursive = TRUE))
+  depth <- lengths(strsplit(sub(dir, "", dirs, fixed = TRUE), "/", fixed = TRUE))
+  dirs <- unique(dirs[depth <= MAX_DEPTH + 1])
+  dirs[vapply(dirs, function(d) !is.na(tenx_parts(d)[["matrix"]]), TRUE)]
+}
+
+# What a genes-by-cells count matrix tells us, and the settings that follow from it.
+describe_counts <- function(counts) {
+  genes <- rownames(counts)
+  values <- if (methods::is(counts, "sparseMatrix")) counts@x else as.vector(counts)
+  out <- list(facts = sprintf("%s cells and %s genes", n(ncol(counts)), n(nrow(counts))),
+              cautions = character(), settings = list())
+  if (any(values != round(values))) {
+    out$cautions <- c(out$cautions, paste(
+      "The values are not whole numbers, so this looks already normalized.",
+      "The workflow expects raw counts and normalizes them itself; results from normalized input are not reliable."))
+  } else {
+    out$facts <- c(out$facts, "Values are whole numbers: raw counts, as the workflow expects")
+  }
+  if (any(startsWith(genes, "MT-"))) {
+    out$facts <- c(out$facts, "Mitochondrial genes are named MT-..., the human convention")
+    out$settings$mito_pattern <- r_string("^MT-")
+  } else if (any(startsWith(genes, "mt-"))) {
+    out$facts <- c(out$facts, "Mitochondrial genes are named mt-..., the mouse convention")
+    out$settings$mito_pattern <- r_string("^mt-")
+  } else {
+    ids <- if (mean(grepl("^ENS[A-Z]*G[0-9]+", genes)) > 0.5) "The genes are Ensembl IDs, not symbols. " else ""
+    out$cautions <- c(out$cautions, paste0(
+      ids, "No gene name starts with MT- or mt-, so the percentage of mitochondrial reads ",
+      "will be 0 for every cell and the mitochondrial filter will remove nothing."))
+  }
+  out
+}
+
+counts_report <- function(kind, label, counts, load_code, evidence, cautions = character()) {
+  described <- describe_counts(counts)
+  report(kind, label, supported = TRUE, evidence = evidence, facts = described$facts,
+         cautions = c(cautions, described$cautions),
+         next_step = "I can run the single-cell workflow on this. The first step will show the exact code that loads it.",
+         settings = c(list(counts = load_code), described$settings))
+}
+
+inspect_tenx <- function(dir, evidence = character()) {
+  parts <- tenx_parts(dir)
+  found <- paste(parts[!is.na(parts)], collapse = ", ")
+  if (anyNA(parts)) {
+    missing <- names(parts)[is.na(parts)]
+    need <- vapply(missing, function(m) sprintf("%s (%s)", TENX[[m]]$files[1], TENX[[m]]$why), "")
+    return(unsupported("10x_incomplete", "An incomplete 10x Genomics folder",
+      c(evidence, paste("Found", found)),
+      paste0("This is a 10x count folder with a file missing. I need ",
+             paste(need, collapse = " and "),
+             ". Without it the counts cannot be matched to genes and cells. ",
+             "Put it in the same folder and inspect again.")))
+  }
+  counts <- Seurat::Read10X(dir)
+  code <- sprintf("Read10X(%s)", r_string(dir))
+  cautions <- character()
+  if (is.list(counts)) { # several kinds of measurement in one run
+    others <- setdiff(names(counts), "Gene Expression")
+    cautions <- sprintf("This run also measured %s. Only gene expression is used.",
+                        paste(others, collapse = ", "))
+    counts <- counts[["Gene Expression"]]
+    code <- paste0(code, '[["Gene Expression"]]')
+  }
+  counts_report("10x_mtx", "A 10x Genomics count folder (single-cell RNA-seq)", counts, code,
+                c(evidence, paste("Found the three files a 10x count folder has:", found)), cautions)
+}
+
+inspect_dir <- function(dir) {
+  found <- tenx_dirs(dir)
+  relative <- sub("^/", "", sub(dir, "", found, fixed = TRUE))
+  if (length(found) == 1) {
+    inside <- if (nzchar(relative)) paste("Found a 10x count folder inside it, at", relative)
+    return(inspect_tenx(found, inside))
+  }
+  if (length(found) > 1) {
+    return(report("10x_samples", sprintf("%d 10x Genomics samples", length(found)),
+      evidence = sprintf("Found %d folders that each hold a 10x count matrix", length(found)),
+      questions = list(list(
+        id = "sample", ask = "Which sample do you want to analyse?",
+        why = paste("The workflow analyses one sample at a time. Analysing several together needs",
+                    "an integration step that removes differences between runs, which is not built yet."),
+        options = lapply(seq_along(found), function(i) list(label = relative[i], path = found[i]))))))
+  }
+  files <- list.files(dir, recursive = TRUE)
+  if (any(grepl("\\\\.(fastq|fq)(\\\\.gz)?$", files, ignore.case = TRUE))) return(inspect_reads(dir, "fastq"))
+  shown <- paste(utils::head(files, 8), collapse = ", ")
+  unsupported("unknown", "A folder I do not recognise",
+    if (length(files)) sprintf("It holds %s files, such as: %s", n(length(files)), shown) else "The folder is empty",
+    paste("I looked for a 10x count folder (matrix.mtx, barcodes.tsv and features.tsv or genes.tsv,",
+          "optionally .gz) and for sequencing reads, and found neither.",
+          "Point me at the folder that holds the matrix files, or at a single data file."))
+}
+
+inspect_reads <- function(path, kind) {
+  if (kind == "fastq") {
+    return(unsupported("fastq", "Raw sequencing reads (FASTQ)",
+      "The files end in .fastq or .fq: one record per read, straight from the sequencer",
+      paste("Reads have to be turned into counts before this analysis: each read is matched to the",
+            "gene it came from and the reads per gene (and per cell) are counted.",
+            "That step is not built here yet. For 10x single-cell data it is done by Cell Ranger or",
+            "STARsolo; their output folder (filtered_feature_bc_matrix) is what I can load.")))
+  }
+  unsupported("alignments", "Aligned reads (BAM or CRAM)",
+    "The file ends in .bam or .cram: reads already placed on the genome",
+    paste("The reads are aligned but not yet counted per gene. That counting step is not built here.",
+          "If this came from Cell Ranger, the folder next to it named filtered_feature_bc_matrix is what I can load."))
+}
+
+inspect_rds <- function(path) {
+  x <- readRDS(path)
+  is_matrix <- is.matrix(x) || methods::is(x, "sparseMatrix")
+  if (is_matrix && !is.null(rownames(x))) {
+    return(counts_report("matrix_rds", "A genes-by-cells matrix saved from R", x,
+      sprintf("readRDS(%s)", r_string(path)),
+      sprintf("readRDS gives a %s with gene names on the rows", class(x)[1])))
+  }
+  if (!inherits(x, "Seurat")) {
+    return(unsupported("r_object", sprintf("An R object of class %s", class(x)[1]),
+      "The file is an .rds file, R's format for one saved object",
+      "I can load a Seurat object or a genes-by-cells count matrix from an .rds file. This is neither."))
+  }
+  layers <- SeuratObject::Layers(x)
+  evidence <- sprintf("readRDS gives a Seurat object (assay %s, layers: %s)",
+                      SeuratObject::DefaultAssay(x), paste(layers, collapse = ", "))
+  if (!"counts" %in% layers) {
+    why <- if (any(startsWith(layers, "counts."))) {
+      "Its counts are split into several layers, one per sample, which means several samples that would need integration (not built yet)."
+    } else {
+      "It has no raw counts layer, and the workflow starts from raw counts."
+    }
+    return(unsupported("seurat_rds", "A saved Seurat object I cannot start from", evidence, why))
+  }
+  counts_report("seurat_rds", "A saved Seurat object (single-cell RNA-seq)",
+    SeuratObject::GetAssayData(x, layer = "counts"),
+    sprintf('SeuratObject::GetAssayData(readRDS(%s), layer = "counts")', r_string(path)), evidence,
+    "The workflow restarts from the raw counts, so clusters, labels and other annotations saved in the object are not carried over.")
+}
+
+inspect_hdf5 <- function(path) {
+  if (grepl("\\\\.h5ad$", path, ignore.case = TRUE)) {
+    return(unsupported("h5ad", "An AnnData file (.h5ad), the Python single-cell format",
+      "The file ends in .h5ad and starts with the HDF5 signature",
+      paste("Reading .h5ad into R is not built yet. In Python,",
+            "scanpy can export it as a 10x folder, which I can load.")))
+  }
+  evidence <- "The file ends in .h5 and starts with the HDF5 signature: 10x Genomics' single-file count format"
+  if (!requireNamespace("hdf5r", quietly = TRUE)) {
+    return(unsupported("10x_h5", "A 10x Genomics .h5 count file", evidence,
+      'Reading it needs the R package hdf5r, which is not installed. Run install.packages("hdf5r") in R, then inspect again.'))
+  }
+  counts <- Seurat::Read10X_h5(path)
+  code <- sprintf("Read10X_h5(%s)", r_string(path))
+  if (is.list(counts)) {
+    counts <- counts[["Gene Expression"]]
+    code <- paste0(code, '[["Gene Expression"]]')
+  }
+  counts_report("10x_h5", "A 10x Genomics .h5 count file (single-cell RNA-seq)", counts, code, evidence)
+}
+
+inspect_table <- function(path) {
+  sep <- if (grepl("\\\\.csv(\\\\.gz)?$", path, ignore.case = TRUE)) "," else "\\t"
+  read <- function(...) utils::read.table(path, sep = sep, header = TRUE, check.names = FALSE,
+                                          quote = "\\"", comment.char = "", ...)
+  top <- tryCatch(read(nrows = 200), error = function(e) NULL)
+  named_rows <- !is.null(top) && .row_names_info(top) > 0 # header one shorter than the rows
+  values <- if (is.null(top) || named_rows) top else top[-1]
+  is_counts <- !is.null(top) && ncol(values) >= 2 && all(vapply(values, is.numeric, TRUE)) &&
+    (named_rows || (!is.numeric(top[[1]]) && !anyDuplicated(top[[1]])))
+  if (!is_counts) {
+    return(unsupported("unknown", "A text table I do not recognise",
+      sprintf("Read as %s-separated text", if (sep == ",") "comma" else "tab"),
+      "I expected a count table: gene names in the first column, then one column of numbers per sample or per cell."))
+  }
+  rows <- length(readLines(path)) - 1
+  whole <- all(as.matrix(values) == round(as.matrix(values)))
+  load_code <- sprintf(
+    'Matrix::Matrix(as.matrix(read.table(%s, sep = %s, header = TRUE, row.names = 1, check.names = FALSE, quote = "\\\\"", comment.char = "")), sparse = TRUE)',
+    r_string(path), r_string(sep))
+  guess <- if (ncol(values) <= 100) "With this few columns it is probably bulk RNA-seq." else
+    "With this many columns it is probably single-cell."
+  report("count_table", "A count table (genes in rows)",
+    evidence = sprintf("Gene names in the first column, then %s numeric columns", n(ncol(values))),
+    facts = c(sprintf("%s genes and %s columns", n(rows), n(ncol(values))),
+              if (whole) "Values are whole numbers: raw counts" else "Values are not whole numbers: already normalized or transformed"),
+    questions = list(list(
+      id = "columns", ask = paste("Is each column a single cell or a whole sample?", guess),
+      why = paste("The table looks the same either way, but the analysis is different: single cells are",
+                  "clustered to find cell types, while bulk samples are compared between conditions."),
+      options = list(
+        list(label = "Each column is a cell", settings = list(counts = load_code)),
+        list(label = "Each column is a sample (bulk RNA-seq)", stop = paste(
+          "A bulk RNA-seq workflow (differential expression between conditions) is not built yet.",
+          "When it is, it will also ask for a sample sheet: a small table saying which condition each",
+          "column belongs to, because the count table alone does not say which samples to compare.")))))) 
+}
+
+inspect <- function(req) {
+  path <- normalizePath(path.expand(req$path), mustWork = FALSE)
+  if (!file.exists(path)) stop("there is no file or folder at ", path)
+  if (dir.exists(path)) return(inspect_dir(path))
+  name <- tolower(basename(path))
+  signature <- readBin(path, "raw", 8)
+  if (basename(path) %in% unlist(lapply(TENX, \`[[\`, "files"))) return(inspect_dir(dirname(path)))
+  if (identical(signature, as.raw(c(0x89, 0x48, 0x44, 0x46, 0x0d, 0x0a, 0x1a, 0x0a)))) return(inspect_hdf5(path))
+  if (grepl("\\\\.rds$", name)) return(inspect_rds(path))
+  if (grepl("\\\\.(fastq|fq)(\\\\.gz)?$", name)) return(inspect_reads(path, "fastq"))
+  if (grepl("\\\\.(bam|cram)$", name)) return(inspect_reads(path, "alignments"))
+  if (grepl("\\\\.(csv|tsv|txt)(\\\\.gz)?$", name)) return(inspect_table(path))
+  unsupported("unknown", "A file I do not recognise", sprintf("The file is named %s", basename(path)),
+    paste("I can load a 10x count folder, a 10x .h5 file, a Seurat object or count matrix saved as .rds,",
+          "or a count table (.csv, .tsv, .txt)."))
+}
+`)),await e.evalRVoid(`dir.create("${x}"); SEQTUTOR_EMBEDDED <- "/tmp"; source("/tmp/worker.R")`),w(`Loading the demo data…`),await e.evalRVoid(`dir.create("${y}", recursive = TRUE)`);for(let t of b){let n=await fetch(t);if(!n.ok)throw Error(`could not load ${t} (${n.status})`);await e.FS.writeFile(t,new Uint8Array(await n.arrayBuffer()))}for(let[t,n]of Object.entries(await i(`files`)??{}))await O(e,t,n);return e})(),E.catch(()=>{E=null}),E}async function O(e,t,n){await e.evalRVoid(`dir.create(${JSON.stringify(t.slice(0,t.lastIndexOf(`/`)))}, recursive = TRUE, showWarnings = FALSE)`),await e.FS.writeFile(t,n)}async function k(e){let t=await D(),n=await i(`files`)??{},r=`files-${new Set(Object.keys(n).map(e=>e.split(`/`)[2])).size+1}`,o=e.map(e=>e.webkitRelativePath||`${r}/${e.name}`);for(let[r,i]of e.entries()){w(`Reading ${i.name} (${r+1} of ${e.length})…`);let a=`${S}/${o[r]}`;n[a]=new Uint8Array(await i.arrayBuffer()),await O(t,a,n[a])}return await a(`files`,n),`${S}/${e.length===1?o[0]:o[0].split(`/`)[0]}`}async function A(e){let t=await D();return await t.FS.writeFile(`/tmp/request.json`,C(JSON.stringify(e))),JSON.parse(await t.evalRString(`handle(readLines("/tmp/request.json", warn = FALSE))`))}var j=async e=>(await A({op:`has`,key:e})).has;async function M(e){let t=[...e.matchAll(/\blibrary\((\w+)\)|\b(\w+)::/g)].map(e=>e[1]??e[2]);if(t.length===0)return;let n=await D(),r=`c(${t.map(e=>JSON.stringify(e)).join(`, `)})`,i=(await n.evalRString(`paste(setdiff(${r}, rownames(installed.packages())), collapse = " ")`)).split(` `).filter(Boolean);i.length!==0&&(w(`Downloading ${i.join(`, `)} and what it needs. The first visit is the slowest…`),await n.installPackages(i,{quiet:!0}))}var N=e=>new Promise((t,n)=>{let r=new FileReader;r.onload=()=>t(r.result),r.onerror=()=>n(r.error),r.readAsDataURL(new Blob([e],{type:`image/png`}))});async function P(e,t,n){await M(n);let r=await A({op:`run`,key:e,parent:t,code:n,outdir:x,seed:42}),i=await D(),a=await Promise.all((r.plots??[]).map(async e=>N(await i.FS.readFile(e))));return await i.evalRVoid(`unlink(list.files("${x}", full.names = TRUE))`),{ok:!1,output:``,notes:[],error:null,...r,plots:a}}var F=new Map(l(o).map(e=>[e.id,e.code])),I=new Map,L=null,R=()=>L??=i(`session`).then(e=>e??{branches:{main:l(`# Single-cell RNA-seq with Seurat, on the public PBMC3k dataset (10x Genomics).
 # Follows the official Seurat guided clustering tutorial; at the default values it
 # must reproduce that tutorial's numbers (tests/test_recipe.py).
 # Run from the repository root: Rscript recipes/scrna_seurat.R
@@ -327,10 +588,12 @@ pbmc
 # %% qc: Measure cell quality
 #' Three numbers per cell: how many genes were detected (\`nFeature_RNA\`), how many
 #' molecules were counted (\`nCount_RNA\`), and what percentage of them came from
-#' mitochondrial genes (\`percent.mt\`, genes whose names start with \`MT-\`).
+#' mitochondrial genes (\`percent.mt\`, genes whose names match \`mito_pattern\`: \`MT-\` in
+#' human, \`mt-\` in mouse).
 #' Each violin shows the spread of one number over all cells. A broken or dying cell
 #' loses cytoplasmic RNA, so it shows few genes and a high mitochondrial percentage.
-pbmc[["percent.mt"]] <- PercentageFeatureSet(pbmc, pattern = "^MT-")
+mito_pattern <- "^MT-"
+pbmc[["percent.mt"]] <- PercentageFeatureSet(pbmc, pattern = mito_pattern)
 VlnPlot(pbmc, features = c("nFeature_RNA", "nCount_RNA", "percent.mt"), ncol = 3)
 
 # %% filter: Remove low-quality cells
@@ -417,4 +680,4 @@ markers <- FindAllMarkers(pbmc, only.pos = TRUE, verbose = FALSE)
 top_markers <- do.call(rbind, lapply(split(markers, markers$cluster), head, top_n))
 print(top_markers[, c("cluster", "gene", "avg_log2FC", "pct.1", "pct.2", "p_val_adj")],
       row.names = FALSE)
-`)},runs:{},changes:{}}),F=async()=>a(`session`,await P());function I(e,t){if(!e.branches[t])throw Error(`no branch named '${t}'`);return e.branches[t]}async function L(e){let t=[],n=null,r=await f(e);for(let[i,a]of e.entries()){let e=r[i],o=M.has(e)&&await D(e);o||(S(`Running: ${a.title}…`),M.set(e,await A(e,n,a.code)));let s=M.get(e);if(t.push({cell_id:a.id,key:e,result:s,reused:o}),!s.ok){M.delete(e);break}n=e}return t}async function R(e,t){let n=C(e.runs[t]).at(-1);e.runs[t]=await L(I(e,t));let r=C(e.runs[t]).at(-1);n&&r&&n!==r&&await D(n)&&(e.changes[t]=h(await E({op:`compare`,before:n,after:r})));let i=new Set(Object.values(e.runs).flatMap(e=>C(e)));await E({op:`keep`,keys:[...i]});for(let e of M.keys())i.has(e)||M.delete(e);await F()}async function z(e,t){let n=C(e.runs[t]).at(-1);n&&!await D(n)&&await L(I(e,t))}async function B(e,t){let n=I(e,t),r=await f(n),i=new Map((e.runs[t]??[]).map(e=>[e.cell_id,e]));return{branch:t,branches:Object.keys(e.branches),cells:n.map((e,t)=>{let n=i.get(e.id),a=n?.key===r[t]?n.result:null;return{...e,params:u(e.code),verified:j.get(e.id)===e.code,result:a,reused:!!a&&n.reused}}),change:e.changes[t]??[],chat:[],tutor_ready:!1}}var V=Promise.resolve();async function H(e,t){let n=new URL(e,location.href),r=await P(),i=t?.branch??n.searchParams.get(`branch`)??`main`,a=async(e=i)=>new Response(JSON.stringify(await B(r,e)));switch(n.pathname.slice(n.pathname.lastIndexOf(`/api/`))){case`/api/state`:return a();case`/api/run`:return await R(r,i),a();case`/api/edit`:{let e=I(r,i).find(e=>e.id===t.cell);if(!e)throw Error(`no cell named '${t.cell}'`);let n=t.code??d(e.code,t.param,t.value);return u(n),await z(r,i),e.code=n,await R(r,i),a()}case`/api/fork`:{let e=t.name;if(r.branches[e])throw Error(`a branch named '${e}' already exists`);return r.branches[e]=structuredClone(I(r,i)),r.runs[e]=[...r.runs[i]??[]],await F(),a(e)}case`/api/export`:return new Response(g(I(r,i),await E({op:`versions`})));case`/api/egress`:return new Response(`[]`);default:throw Error(`The tutor is not in the browser version yet. It is available in the installed app.`)}}function U(e,t){let n=V.then(()=>H(e,t));return V=n.catch(()=>void 0),n}export{U as call};
+`)},runs:{},changes:{}}),z=async()=>a(`session`,await R());function B(e,t){if(!e.branches[t])throw Error(`no branch named '${t}'`);return e.branches[t]}async function V(e){let t=[],n=null,r=await p(e);for(let[i,a]of e.entries()){let e=r[i],o=I.has(e)&&await j(e);o||(w(`Running: ${a.title}…`),I.set(e,await P(e,n,a.code)));let s=I.get(e);if(t.push({cell_id:a.id,key:e,result:s,reused:o}),!s.ok){I.delete(e);break}n=e}return t}async function H(e,t){let n=T(e.runs[t]).at(-1);e.runs[t]=await V(B(e,t));let r=T(e.runs[t]).at(-1);n&&r&&n!==r&&await j(n)&&(e.changes[t]=g(await A({op:`compare`,before:n,after:r})));let i=new Set(Object.values(e.runs).flatMap(e=>T(e)));await A({op:`keep`,keys:[...i]});for(let e of I.keys())i.has(e)||I.delete(e);await z()}async function U(e,t){let n=T(e.runs[t]).at(-1);n&&!await j(n)&&await V(B(e,t))}async function W(e,t){let n=B(e,t),r=await p(n),i=new Map((e.runs[t]??[]).map(e=>[e.cell_id,e]));return{branch:t,branches:Object.keys(e.branches),cells:n.map((e,t)=>{let n=i.get(e.id),a=n?.key===r[t]?n.result:null;return{...e,params:u(e.code),verified:F.get(e.id)===e.code,result:a,reused:!!a&&n.reused}}),change:e.changes[t]??[],chat:[],tutor_ready:!1}}var G=Promise.resolve();async function K(e,t){let n=new URL(e,location.href),r=await R(),i=t?.branch??n.searchParams.get(`branch`)??`main`,a=async(e=i)=>new Response(JSON.stringify(await W(r,e)));switch(n.pathname.slice(n.pathname.lastIndexOf(`/api/`))){case`/api/state`:return a();case`/api/run`:return await H(r,i),a();case`/api/edit`:{let e=B(r,i).find(e=>e.id===t.cell);if(!e)throw Error(`no cell named '${t.cell}'`);let n=t.code??d(e.code,t.param,t.value);return u(n),await U(r,i),e.code=n,await H(r,i),a()}case`/api/fork`:{let e=t.name;if(r.branches[e])throw Error(`a branch named '${e}' already exists`);return r.branches[e]=structuredClone(B(r,i)),r.runs[e]=[...r.runs[i]??[]],await z(),a(e)}case`/api/inspect`:{let e=t.files?await k(t.files):t.path;await M(`library(Seurat)`),w(`Looking at your data…`);let n=await A({op:`inspect`,path:e});if(!n.kind)throw Error(n.error);return new Response(JSON.stringify({...n,path:e}))}case`/api/load`:{let e=t.name.trim();if(!e||r.branches[e])throw Error(`choose another name: '${e}' is empty or already used`);let n=l(o);return f(n,t.settings),r.branches[e]=n,await H(r,e),a(e)}case`/api/export`:return new Response(_(B(r,i),await A({op:`versions`})));case`/api/egress`:return new Response(`[]`);default:throw Error(`The tutor is not in the browser version yet. It is available in the installed app.`)}}function q(e,t){let n=G.then(()=>K(e,t));return G=n.catch(()=>void 0),n}export{q as call};
