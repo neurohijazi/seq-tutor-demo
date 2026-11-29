@@ -18,6 +18,5 @@ below about 1e-16 are shown as 0; the page says so on that step.
 
 ## Data
 
-Demo data: [3k PBMCs from a Healthy Donor](https://www.10xgenomics.com/datasets/3-k-pbm-cs-from-a-healthy-donor-1-standard-1-1-0),
-10x Genomics, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The files
-under `data/` are unmodified.
+The demo dataset has been removed from this repository while its licence is confirmed, so
+the demo does not currently run.
