@@ -6,8 +6,9 @@ you can change with sliders or by typing, and see what each change does.
 **Open it:** https://neurohijazi.github.io/seq-tutor-demo/
 
 R and Seurat run inside your browser tab (through [webR](https://docs.r-wasm.org/webr/latest/)).
-There is no server, and nothing you do is sent anywhere. The first visit downloads R and its
-packages (about 220 MB) and takes a few minutes.
+There is no server, and nothing you do is sent anywhere. The page opens on results computed
+ahead of time. R and its packages (about 220 MB) are downloaded when you first change
+something, which takes a minute or two.
 
 To use your own data, press "Load data" and pick a file or folder. The page says what kind of
 data it is and why, and asks only for what it cannot work out. Your files are read by the
